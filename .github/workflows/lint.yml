@@ -1,0 +1,36 @@
+name: lint
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Syntax check
+        run: bash -n reinstall.sh
+
+      - name: ShellCheck
+        run: shellcheck reinstall.sh
+
+  dry-run:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - "Debian 10"
+          - "Debian 11"
+          - "Debian 12"
+          - "Debian 13"
+          - "Ubuntu 20.04"
+          - "Ubuntu 22.04"
+          - "Ubuntu 24.04"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dry run (${{ matrix.target }})
+        run: bash reinstall.sh ${{ matrix.target }} --dry-run --password 'ci-test-password'
